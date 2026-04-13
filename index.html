@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Justiça Eleitoral - Cadastro</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    background: #111827;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 400px;
+    margin: auto;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+
+h1 {
+    color: #22c55e;
+}
+
+input, button {
+    width: 90%;
+    padding: 12px;
+    margin: 8px;
+    border-radius: 6px;
+    border: none;
+}
+
+input {
+    background: #1f2937;
+    color: white;
+}
+
+button {
+    background: #22c55e;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #16a34a;
+}
+
+.admin-btn {
+    background: #3b82f6;
+}
+
+.admin {
+    display: none;
+    margin-top: 30px;
+}
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #374151;
+    padding: 8px;
+}
+
+.contador {
+    margin-top: 10px;
+    color: #22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Justiça Eleitoral</h1>
+    <h2>Cadastro para Título</h2>
+
+    <input type="text" id="nome" placeholder="Nome completo">
+    <input type="date" id="nascimento">
+    <input type="tel" id="telefone" placeholder="Telefone">
+
+    <button onclick="cadastrar()">Fazer Cadastro</button>
+
+    <div class="contador" id="contador"></div>
+
+    <button class="admin-btn" onclick="loginAdmin()">Área do Administrador</button>
+
+    <p id="msg"></p>
+</div>
+
+<div class="container admin" id="adminArea">
+    <h2>Área Privada</h2>
+
+    <button onclick="mostrar()">Ver cadastros</button>
+    <button onclick="limpar()">Apagar tudo</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Nascimento</th>
+            </tr>
+        </thead>
+        <tbody id="tabela"></tbody>
+    </table>
+</div>
+
+<script>
+function atualizarContador() {
+    let dados = JSON.parse(localStorage.getItem("cadastros")) || [];
+    document.getElementById("contador").innerText =
+        "Total de cadastrados: " + dados.length;
+}
+
+function cadastrar() {
+    const nome = document.getElementById("nome").value;
+    const telefone = document.getElementById("telefone").value;
+    const nascimento = document.getElementById("nascimento").value;
+
+    if (!nome || !telefone || !nascimento) {
+        alert("Preencha tudo!");
+        return;
+    }
+
+    let dados = JSON.parse(localStorage.getItem("cadastros")) || [];
+
+    dados.push({ nome, telefone, nascimento });
+
+    localStorage.setItem("cadastros", JSON.stringify(dados));
+
+    document.getElementById("msg").innerText = "Cadastro realizado com sucesso!";
+    
+    atualizarContador();
+}
+
+function mostrar() {
+    let dados = JSON.parse(localStorage.getItem("cadastros")) || [];
+    let tabela = document.getElementById("tabela");
+
+    tabela.innerHTML = "";
+
+    dados.forEach(p => {
+        tabela.innerHTML += `
+        <tr>
+            <td>${p.nome}</td>
+            <td>${p.telefone}</td>
+            <td>${p.nascimento}</td>
+        </tr>`;
+    });
+}
+
+function limpar() {
+    if (confirm("Deseja apagar todos os dados?")) {
+        localStorage.removeItem("cadastros");
+        document.getElementById("tabela").innerHTML = "";
+        atualizarContador();
+    }
+}
+
+// SENHA ADMIN
+function loginAdmin() {
+    let senha = prompt("Digite a senha do administrador:");
+
+    if (senha === "67851921") {
+        document.getElementById("adminArea").style.display = "block";
+    } else {
+        alert("Senha incorreta!");
+    }
+}
+
+atualizarContador();
+</script>
+
+</body>
+</html>
